@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { librarySelected, type Library } from '../features/catalog/catalogSlice';
 import type { AppDispatch, RootState } from './store';
+import { BinarySearchLesson } from '../features/catalog/BinarySearchLesson';
 import { CodeEditor } from '../features/editor/CodeEditor';
 
 const libraries = [
@@ -33,6 +34,7 @@ export function App() {
   const [editorOpen, setEditorOpen] = useState(() =>
     window.matchMedia(desktopLayout).matches,
   );
+  const [lessonOpen, setLessonOpen] = useState(false);
   const [editorWide, setEditorWide] = useState(false);
   const library = libraries.find(({ id }) => id === activeLibrary) ?? libraries[0];
 
@@ -74,13 +76,27 @@ export function App() {
           className="ide-panel left-12 w-[min(17.5rem,calc(100%-6rem))] border-r border-divider bg-sidebar p-5 sm:left-14 sm:w-64 xl:w-72">
           <h2 className="font-mono text-xs font-bold tracking-widest text-accent uppercase">Pattern library</h2>
           <p className="mt-2 text-lg font-bold">{library.label}</p>
-          <p className="mt-1 text-sm text-muted">No study items loaded.</p>
+          {activeLibrary === 'algorithms' ? (
+            <button type="button" aria-pressed={lessonOpen} onClick={() => {
+              setLessonOpen(true);
+              if (!window.matchMedia(desktopLayout).matches) setLibraryOpen(false);
+              document.getElementById('study-workspace')?.focus();
+            }} className="mt-3 w-full rounded-control px-3 py-2 text-left text-sm font-bold hover:bg-hover aria-pressed:bg-accent-surface aria-pressed:text-accent">
+              Binary search
+            </button>
+          ) : <p className="mt-2 text-sm text-muted">No lessons in this library yet.</p>}
         </aside>
 
-        <main aria-label="Study workspace" tabIndex={0} className="ide-workspace min-w-0 flex-1 overflow-auto focus-visible:-outline-offset-3">
+        <main id="study-workspace" aria-label="Study workspace" tabIndex={0} className="ide-workspace min-w-0 flex-1 overflow-auto focus-visible:-outline-offset-3">
           <div className="mx-auto flex min-h-full max-w-5xl flex-col px-3 py-6 sm:px-8 sm:py-10">
             <p className="font-mono text-xs font-bold tracking-widest text-accent uppercase">{library.label}</p>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl">Study workspace</h2>
+            <div className="mt-3">
+              {activeLibrary === 'algorithms' && lessonOpen ? <BinarySearchLesson /> : (
+                <p className="text-muted">{activeLibrary === 'algorithms'
+                  ? 'Open the Algorithms library and select Binary search to begin.'
+                  : 'No lessons in this library yet.'}</p>
+              )}
+            </div>
           </div>
         </main>
 

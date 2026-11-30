@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
 const tokenPattern =
   /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|#[^\n]*)|(?<string>"(?:\\[^\n]|[^"\\\n])*"?|'(?:\\[^\n]|[^'\\\n])*'?)|(?<keyword>\b(?:async|await|bool|break|case|catch|class|const|continue|def|else|false|fn|for|foreach|from|function|if|import|in|int|interface|let|new|null|private|public|return|static|string|struct|switch|this|throw|true|try|type|using|var|void|while)\b)|(?<number>\b\d+(?:\.\d+)?\b)|(?<punctuation>[{}()[\];,.=+*/<>!&|:%?^-])/g;
@@ -22,6 +22,7 @@ function highlight(code: string) {
 
 export function CodeEditor({ wide, onToggleWidth }: { wide: boolean; onToggleWidth: () => void }) {
   const [code, setCode] = useState('');
+  const highlightedCode = useMemo(() => highlight(code), [code]);
   const [caret, setCaret] = useState(0);
   const [copyFeedback, setCopyFeedback] = useState('');
   const highlightLayer = useRef<HTMLPreElement>(null);
@@ -80,7 +81,7 @@ export function CodeEditor({ wide, onToggleWidth }: { wide: boolean; onToggleWid
         </div>
         <div className="relative min-w-0 flex-1">
           <pre ref={highlightLayer} aria-hidden="true" className="editor-layer pointer-events-none overflow-hidden text-foreground">
-            {highlight(code)}{code.endsWith('\n') && '\u200b'}
+            {highlightedCode}{code.endsWith('\n') && '\u200b'}
           </pre>
           <textarea
             aria-label="Code scratchpad"

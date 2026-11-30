@@ -1,7 +1,4 @@
 import { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { librarySelected, type Library } from '../features/catalog/catalogSlice';
-import type { AppDispatch, RootState } from './store';
 import { BinarySearchLesson } from '../features/catalog/BinarySearchLesson';
 import { CodeEditor } from '../features/editor/CodeEditor';
 
@@ -9,7 +6,9 @@ const libraries = [
   { id: 'algorithms', label: 'Algorithms', icon: 'M8 6 2 12l6 6m8-12 6 6-6 6m-2-14-4 16' },
   { id: 'design-patterns', label: 'Design Patterns', icon: 'M12 3v5m-7 8v-4h14v4m-7-4V8M9 3h6v5H9zM2 16h6v5H2zm14 0h6v5h-6z' },
   { id: 'data-structures', label: 'Data Structures', icon: 'M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5' },
-] as const satisfies ReadonlyArray<{ id: Library; label: string; icon: string }>;
+] as const;
+
+type Library = typeof libraries[number]['id'];
 
 const railButton =
   'grid size-10 place-items-center rounded-control text-muted transition-colors hover:bg-hover hover:text-foreground aria-expanded:bg-accent-surface aria-expanded:text-accent motion-reduce:transition-none';
@@ -26,8 +25,7 @@ function RailIcon({ path }: { path: string }) {
 }
 
 export function App() {
-  const activeLibrary = useSelector((state: RootState) => state.catalog.activeLibrary);
-  const dispatch = useDispatch<AppDispatch>();
+  const [activeLibrary, setActiveLibrary] = useState<Library>('algorithms');
   const [libraryOpen, setLibraryOpen] = useState(() =>
     window.matchMedia(desktopLayout).matches,
   );
@@ -40,7 +38,7 @@ export function App() {
 
   function toggleLibrary(id: Library) {
     setLibraryOpen(!libraryOpen || id !== activeLibrary);
-    dispatch(librarySelected(id));
+    setActiveLibrary(id);
     if (!window.matchMedia(desktopLayout).matches) setEditorOpen(false);
   }
 
